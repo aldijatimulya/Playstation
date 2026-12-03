@@ -46,7 +46,7 @@ tfoot td{font-weight:700}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // ====== ISI DUA BARIS INI (Supabase > Project Settings > API) ======
-var SUPABASE_URL="https://hdtegtmbgnsferehkuev.supabase.co",SUPABASE_ANON_KEY="sb_publishable_jX_Xfs9rV8f64JMKsFvoBg_XVeZNzC9";
+var SUPABASE_URL="https://XXXX.supabase.co",SUPABASE_ANON_KEY="ISI_ANON_PUBLIC_KEY";
 // ===================================================================
 var PAGES=["Dashboard","Modal Awal","Pemasukan","Unit PS","Pengeluaran","Alokasi Dana","Kas & Bank","Pengembalian Modal","Simulasi","Laporan"];
 var COL=["#2b6fe0","#f2a03d","#1f9d6b","#7a5fe0","#8795ad","#d9534f","#18a5b8","#c2559b"];
@@ -73,7 +73,7 @@ function loginView(){document.getElementById("app").innerHTML='<div class="card"
 async function auth(up){var c={email:val("le"),password:val("lp")},r=up?await DB.auth.signUp(c):await DB.auth.signInWithPassword(c);var w=document.getElementById("lw");
  if(r.error){w.textContent=r.error.message;return}if(!r.data.session){w.textContent="Cek email Anda untuk konfirmasi, lalu masuk.";return}init()}
 async function logout(){await DB.auth.signOut();USER=null;S=null;loginView()}
-async function init(){var r=await DB.auth.getSession();USER=r.data.session?r.data.session.user:null;menu();if(!USER){loginView();return}document.getElementById("app").innerHTML="<p class=sub>Memuat data...</p>";await load();render()}
+async function init(){var r=await DB.auth.getSession();USER=r.data.session?r.data.session.user:null;if(USER){var g=await DB.auth.getUser();if(g.error||!g.data.user){await DB.auth.signOut();USER=null}}menu();if(!USER){loginView();return}document.getElementById("app").innerHTML="<p class=sub>Memuat data...</p>";await load();render()}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function rp(n){return (n<0?"-":"")+"Rp"+Math.abs(Math.round(n)).toLocaleString("id-ID")}
 function sum(a,f){return a.reduce(function(t,x){return t+(+x[f]||0)},0)}
