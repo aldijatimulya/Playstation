@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PLAYFIN - PS Rental Financial Management</title>
+<style>
+:root{--bg:#eef3fb;--card:#fff;--tx:#0f2342;--mut:#5d6f8c;--bd:#dbe4f3;--nav:#0f2a52;--ac:#2b6fe0;--in:#2b6fe0;--out:#f2a03d;--ok:#1f9d6b;--bad:#d9534f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1730;--card:#12274a;--tx:#e6eefc;--mut:#98aaca;--bd:#233b66}}
+:root[data-theme="dark"]{--bg:#0a1730;--card:#12274a;--tx:#e6eefc;--mut:#98aaca;--bd:#233b66}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;min-height:100vh}
+nav{width:220px;background:var(--nav);color:#fff;padding:20px 12px;position:sticky;top:0;height:100vh;flex:none}
+nav h1{font-size:20px;margin:0 8px 2px}nav small{display:block;margin:0 8px 18px;color:#9fb6dc;font-size:12px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#cfe0ff;padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff}nav button:hover:not(.on){background:#1b3a6c}
+main{flex:1;padding:22px;min-width:0;max-width:1100px}
+h2{margin:0 0 4px;font-size:22px}.sub{color:var(--mut);margin:0 0 16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid .card{margin:0}.k{color:var(--mut);font-size:13px}.v{font-size:22px;font-weight:700;margin-top:2px}
+.in{color:var(--in)}.out{color:#d98513}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.stat.a{border-top:4px solid var(--in)}.stat.b{border-top:4px solid var(--out)}.stat.c{border-top:4px solid var(--ok)}.stat.d{border-top:4px solid #7a5fe0}
+form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
+label{display:block;font-size:12px;color:var(--mut)}
+input,select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+button.p{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.s{background:none;border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button.x{background:none;border:0;color:var(--bad);cursor:pointer;font-size:16px}
+:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:600;font-size:13px}td.n,th.n{text-align:right}
+tfoot td{font-weight:700}
+.bars{display:flex;gap:10px;align-items:flex-end;height:180px;padding-top:10px;overflow-x:auto}
+.bc{flex:1;min-width:54px;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.bp{display:flex;gap:4px;align-items:flex-end;height:calc(100% - 22px);width:100%;justify-content:center}
+.bp i{display:block;width:40%;border-radius:4px 4px 0 0;min-height:2px}.bc span{font-size:12px;color:var(--mut)}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.donut{width:150px;height:150px;border-radius:50%;flex:none;position:relative}.donut:after{content:"";position:absolute;inset:32px;background:var(--card);border-radius:50%}
+.row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.lg div{display:flex;gap:8px;align-items:center;font-size:14px;margin:3px 0}.lg b{width:12px;height:12px;border-radius:3px;display:inline-block}
+.pb{height:12px;background:var(--bd);border-radius:8px;overflow:hidden}.pb i{display:block;height:100%;background:var(--ok)}
+.warn{color:var(--bad);font-size:13px;min-height:18px}.empty{color:var(--mut);padding:10px 0}
+.leg{font-size:12px;color:var(--mut);display:flex;gap:12px}.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+@media(max-width:760px){body{display:block}nav{width:auto;height:auto;position:static;display:flex;overflow-x:auto;gap:4px;padding:10px}nav h1,nav small{display:none}nav button{white-space:nowrap;width:auto}main{padding:14px}}
+@media print{nav,.noprint{display:none}main{padding:0}}
+</style></head><body>
+<nav><h1>PLAYFIN</h1><small>PS Rental Financial Management</small><div id="menu"></div></nav>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ====== ISI DUA BARIS INI (Supabase > Project Settings > API) ======
+var SUPABASE_URL="https://hdtegtmbgnsferehkuev.supabase.co",SUPABASE_ANON_KEY="sb_publishable_jX_Xfs9rV8f64JMKsFvoBg_XVeZNzC9";
+// ===================================================================
+var PAGES=["Dashboard","Modal Awal","Pemasukan","Unit PS","Pengeluaran","Alokasi Dana","Kas & Bank","Pengembalian Modal","Simulasi","Laporan"];
+var COL=["#2b6fe0","#f2a03d","#1f9d6b","#7a5fe0","#8795ad","#d9534f","#18a5b8","#c2559b"];
+var EXPCAT=["Operasional","Pemeliharaan","Perlengkapan","Bangunan","Administrasi"];
+var MODCAT=["PlayStation","Televisi","Controller","Bangunan","Listrik","Perlengkapan","Lainnya"];
+var SRC=["Rental PS1","Rental PS2","Rental PS3","Snack/minuman","Lainnya"];
+var EDIT=null,page="Dashboard",S=null,USER=null,DB=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+var DEF=[{n:"PlayStation",p:20},{n:"Listrik",p:20},{n:"Televisi",p:20},{n:"Bangunan",p:20},{n:"Keuntungan / Cadangan",p:20}];
+async function load(){
+ var r=await Promise.all(["modal","pemasukan","pengeluaran","unit_ps","kas"].map(function(t){return DB.from(t).select("*")}).concat([DB.from("alokasi").select("*").order("urutan")]));
+ var e=r.find(function(x){return x.error});if(e){alert("Gagal memuat data: "+e.error.message);return}
+ S={modal:r[0].data.map(function(x){return{id:x.id,n:x.nama,k:x.kategori,tgl:x.tgl,v:+x.nilai,ket:x.ket}}),
+ inc:r[1].data.map(function(x){return{id:x.id,tgl:x.tgl,v:+x.nilai,s:x.sumber,jam:x.jam==null?null:+x.jam,ket:x.ket}}),
+ exp:r[2].data.map(function(x){return{id:x.id,tgl:x.tgl,v:+x.nilai,k:x.kategori,pos:x.pos,ket:x.ket}}),
+ units:r[3].data.map(function(x){return{id:x.id,n:x.nama,t:+x.tarif}}),
+ kas:r[4].data.map(function(x){return{id:x.id,tgl:x.tgl,j:x.jenis,v:+x.nilai,ket:x.ket}}),
+ alloc:r[5].data.map(function(x){return{n:x.nama,p:+x.persen}})};
+ if(!S.alloc.length){await saveAlloc(DEF);S.alloc=DEF.slice()}}
+async function ins(t,o){var r=EDIT?await DB.from(t).update(o).eq("id",EDIT.id):await DB.from(t).insert(o);EDIT=null;if(r.error){alert("Gagal menyimpan: "+r.error.message);return}await load();render()}
+async function saveAlloc(a){var d=await DB.from("alokasi").delete().neq("id",0);if(d.error){alert(d.error.message);return}
+ var r=await DB.from("alokasi").insert(a.map(function(x,i){return{nama:x.n,persen:x.p,urutan:i}}));if(r.error)alert(r.error.message)}
+async function wipe(){for(var t of["modal","pemasukan","pengeluaran","unit_ps","kas","alokasi"]){var r=await DB.from(t).delete().neq("id",0);if(r.error)alert(r.error.message)}}
+function loginView(){document.getElementById("app").innerHTML='<div class="card" style="max-width:380px;margin:40px auto"><h2>Masuk ke PLAYFIN</h2><p class=sub>Gunakan email dan password akun Anda.</p><form onsubmit="return false" style="grid-template-columns:1fr"><div><label>Email</label><input id=le type=email autocomplete=username></div><div><label>Password (min. 6 karakter)</label><input id=lp type=password autocomplete=current-password></div><button class=p onclick="auth(0)">Masuk</button><button type=button class=s onclick="auth(1)">Daftar akun baru</button></form><div class=warn id=lw></div></div>'}
+async function auth(up){var c={email:val("le"),password:val("lp")},r=up?await DB.auth.signUp(c):await DB.auth.signInWithPassword(c);var w=document.getElementById("lw");
+ if(r.error){w.textContent=r.error.message;return}if(!r.data.session){w.textContent="Cek email Anda untuk konfirmasi, lalu masuk.";return}init()}
+async function logout(){await DB.auth.signOut();USER=null;S=null;loginView()}
+async function init(){var r=await DB.auth.getSession();USER=r.data.session?r.data.session.user:null;menu();if(!USER){loginView();return}document.getElementById("app").innerHTML="<p class=sub>Memuat data...</p>";await load();render()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function rp(n){return (n<0?"-":"")+"Rp"+Math.abs(Math.round(n)).toLocaleString("id-ID")}
+function sum(a,f){return a.reduce(function(t,x){return t+(+x[f]||0)},0)}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function hari(t){return new Date(t+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function bln(m){return new Date(m+"-01T00:00:00").toLocaleDateString("id-ID",{month:"short",year:"numeric"})}
+function months(){var s={};S.inc.concat(S.exp).forEach(function(x){s[x.tgl.slice(0,7)]=1});return Object.keys(s).sort()}
+function monthly(){return months().map(function(m){var i=sum(S.inc.filter(function(x){return x.tgl.slice(0,7)==m}),"v"),o=sum(S.exp.filter(function(x){return x.tgl.slice(0,7)==m}),"v");return{m:m,i:i,o:o,n:i-o}})}
+function totals(){var mo=sum(S.modal,"v"),i=sum(S.inc,"v"),o=sum(S.exp,"v"),net=i-o,back=Math.max(0,Math.min(mo,net)),mm=monthly(),avg=mm.length?net/mm.length:0;
+ return{mo:mo,i:i,o:o,net:net,back:back,sisa:mo-back,pct:mo?back/mo*100:0,avg:avg,mm:mm}}
+function bep(t){if(!t.mo)return"Isi modal awal dulu.";if(t.sisa<=0)return"Modal sudah kembali.";if(t.avg<=0)return"Belum ada keuntungan rata-rata positif, estimasi belum bisa dihitung.";
+ var b=t.sisa/t.avg;return"Modal diperkirakan kembali dalam sekitar "+(b<1?"kurang dari 1":b.toFixed(1))+" bulan lagi (rata-rata untung "+rp(t.avg)+"/bulan)."}
+function menu(){document.getElementById("menu").innerHTML=PAGES.map(function(p){return'<button class="'+(p==page?"on":"")+'" onclick="go(\''+p+'\')">'+p+"</button>"}).join("")}
+function go(p){EDIT=null;page=p;menu();render();window.scrollTo(0,0)}
+function stat(c,k,v,cl){return'<div class="card stat '+c+'"><div class="k">'+k+'</div><div class="v '+(cl||"")+'">'+v+"</div></div>"}
+function bars(mm){if(!mm.length)return'<div class="empty">Belum ada data. Catat pemasukan atau pengeluaran pertama Anda.</div>';
+ mm=mm.slice(-6);var mx=Math.max.apply(null,mm.map(function(x){return Math.max(x.i,x.o)}))||1;
+ return'<div class="bars">'+mm.map(function(x){return'<div class="bc"><div class="bp"><i title="Pemasukan '+rp(x.i)+'" style="background:var(--in);height:'+x.i/mx*100+'%"></i><i title="Pengeluaran '+rp(x.o)+'" style="background:var(--out);height:'+x.o/mx*100+'%"></i></div><span>'+bln(x.m)+"</span></div>"}).join("")+'</div><div class="leg"><span><b style="background:var(--in)"></b>Pemasukan</span><span><b style="background:var(--out)"></b>Pengeluaran</span></div>'}
+function donut(items,total){var tot=items.reduce(function(t,x){return t+x.v},0);if(!tot)return'<div class="empty">Belum ada data.</div>';var acc=0,g=items.map(function(x,i){var a=acc/tot*360;acc+=x.v;return COL[i%8]+" "+a+"deg "+acc/tot*360+"deg"}).join(",");
+ return'<div class="row"><div class="donut" style="background:conic-gradient('+g+')"></div><div class="lg">'+items.map(function(x,i){return'<div><b style="background:'+COL[i%8]+'"></b>'+esc(x.n)+" - "+(x.v/tot*100).toFixed(1)+"% ("+rp(x.v)+")</div>"}).join("")+"</div></div>"}
+function modalItems(){var c={};S.modal.forEach(function(x){c[x.k]=(c[x.k]||0)+x.v});return Object.keys(c).map(function(k){return{n:k,v:c[k]}})}
+function tbl(h,rows,foot){return'<div class="tw"><table><thead><tr>'+h.map(function(x){return"<th"+(x[1]?' class="n"':"")+">"+x[0]+"</th>"}).join("")+"</tr></thead><tbody>"+rows+"</tbody>"+(foot||"")+"</table></div>"}
+function del(k,id){return'<td><button class="x" style="color:var(--ac)" title="Edit" onclick="ed(\''+k+"',"+id+')">&#9998;</button><button class="x" title="Hapus" onclick="rm(\''+k+"',"+id+')">&times;</button></td>'}
+function ed(k,id){var x=S[k].find(function(y){return y.id==id});if(!x)return;EDIT={k:k,id:id};page={modal:"Modal Awal",inc:"Pemasukan",exp:"Pengeluaran",units:"Unit PS",kas:"Kas & Bank"}[k];menu();render();
+ var f={modal:{mn:x.n,mk:x.k,mt:x.tgl,mv:x.v,mq:x.ket},inc:{it:x.tgl,is:x.s,ij:x.jam,iv:x.v,iq:x.ket},exp:{et:x.tgl,ek:x.k,ep:x.pos,ev:x.v,eq:x.ket},units:{un:x.n,ut:x.t},kas:{kt:x.tgl,kj:x.j,kv:x.v,kq:x.ket}}[k];
+ for(var i in f){var el=document.getElementById(i);if(el)el.value=f[i]==null?"":f[i]}
+ var b=document.querySelector("form button.p");if(b)b.textContent="Perbarui data";window.scrollTo(0,0)}
+async function rm(k,id){if(!confirm("Hapus data ini?"))return;var r=await DB.from({modal:"modal",inc:"pemasukan",exp:"pengeluaran",units:"unit_ps",kas:"kas"}[k]).delete().eq("id",id);if(r.error)alert(r.error.message);await load();render()}
+function opts(a){return a.map(function(x){return"<option>"+esc(x)+"</option>"}).join("")}
+function val(id){return document.getElementById(id).value}
+function addModal(e){e.preventDefault();var v=+val("mv");if(!(v>0))return;ins("modal",{nama:val("mn"),kategori:val("mk"),tgl:val("mt"),nilai:v,ket:val("mq")})}
+function addInc(e){e.preventDefault();var v=+val("iv");if(!(v>0))return;ins("pemasukan",{tgl:val("it"),nilai:v,sumber:val("is"),jam:+val("ij")||null,ket:val("iq")})}
+function addUnit(e){e.preventDefault();ins("unit_ps",{nama:val("un"),tarif:+val("ut")})}
+function addKas(e){e.preventDefault();var v=+val("kv");if(!(v>0))return;ins("kas",{tgl:val("kt"),jenis:val("kj"),nilai:v,ket:val("kq")})}
+function addExp(e){e.preventDefault();var v=+val("ev");if(!(v>0))return;ins("pengeluaran",{tgl:val("et"),nilai:v,kategori:val("ek"),pos:val("ep"),ket:val("eq")})}
+async function setAlloc(){var rows=document.querySelectorAll(".ar"),a=[],t=0;rows.forEach(function(r){var n=r.querySelector(".an").value.trim(),p=+r.querySelector(".ap").value||0;if(n){a.push({n:n,p:p});t+=p}});
+ if(Math.abs(t-100)>0.001){document.getElementById("aw").textContent="Total persentase harus tepat 100%. Sekarang "+t+"%.";return}await saveAlloc(a);await load();render()}
+function addPos(){S.alloc.push({n:"Pos baru",p:0});render()}
+function delPos(i){S.alloc.splice(i,1);render()}
+function pv(){var rows=document.querySelectorAll(".ar"),t=0;rows.forEach(function(r){t+=+r.querySelector(".ap").value||0});var el=document.getElementById("at");if(el)el.textContent=t+"%"}
+function csv(){var l=["Jenis,Tanggal,Kategori/Sumber,Nilai,Keterangan"];S.modal.forEach(function(x){l.push(["Modal",x.tgl,x.n+" ("+x.k+")",x.v,x.ket])});S.inc.forEach(function(x){l.push(["Pemasukan",x.tgl,x.s,x.v,x.ket])});S.exp.forEach(function(x){l.push(["Pengeluaran",x.tgl,x.k,x.v,x.ket])});
+ dl("playfin-data.csv",l.map(function(r){return r.map(function(c){return'"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n"),"text/csv")}
+function dl(n,t,m){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
+function backup(){dl("playfin-backup-"+today()+".json",JSON.stringify(S),"application/json")}
+function restore(f){if(!f)return;var r=new FileReader();r.onload=async function(){try{var d=JSON.parse(r.result);if(!d.modal||!d.inc||!d.exp||!d.alloc)throw 0}catch(e){alert("File backup tidak valid.");return}
+ if(!confirm("Data saat ini akan diganti isi file backup. Lanjutkan?"))return;await wipe();
+ var q=[["modal",d.modal.map(function(x){return{nama:x.n,kategori:x.k,tgl:x.tgl,nilai:x.v,ket:x.ket}})],["pemasukan",d.inc.map(function(x){return{tgl:x.tgl,nilai:x.v,sumber:x.s,jam:x.jam||null,ket:x.ket}})],["pengeluaran",d.exp.map(function(x){return{tgl:x.tgl,nilai:x.v,kategori:x.k,pos:x.pos,ket:x.ket}})],["unit_ps",(d.units||[]).map(function(x){return{nama:x.n,tarif:x.t}})],["kas",(d.kas||[]).map(function(x){return{tgl:x.tgl,jenis:x.j,nilai:x.v,ket:x.ket}})]];
+ for(var i=0;i<q.length;i++){if(q[i][1].length){var e=await DB.from(q[i][0]).insert(q[i][1]);if(e.error)alert(e.error.message)}}
+ await saveAlloc(d.alloc);await load();render()};r.readAsText(f)}
+async function reset(){if(confirm("Hapus SEMUA data? Pastikan sudah backup.")){await wipe();await load();render()}}
+function allocData(){var ti=sum(S.inc,"v");return S.alloc.map(function(a){var al=ti*a.p/100,re=sum(S.exp.filter(function(x){return x.pos==a.n}),"v");return{n:a.n,p:a.p,al:al,re:re,sa:al-re}})}
+var V={
+Dashboard:function(){var t=totals(),ad=allocData();return"<h2>Dashboard</h2><p class=sub>"+hari(today())+"</p>"+
+ '<div class="grid">'+stat("a","Total pemasukan",rp(t.i),"in")+stat("b","Total pengeluaran",rp(t.o),"out")+stat("c","Arus kas bersih",rp(t.net),t.net<0?"bad":"ok")+stat("d","Sisa modal belum kembali",rp(t.sisa))+stat("c","Uang tersedia (kas + bank)",rp(kasTot().tot),kasTot().tot<0?"bad":"ok")+"</div>"+
+ '<div class="two"><div class="card"><b>Cash flow 6 bulan terakhir</b>'+bars(t.mm)+'</div><div class="card"><b>Distribusi pemasukan</b><p class=k>Berdasarkan persentase alokasi</p>'+donut(ad.map(function(x){return{n:x.n,v:x.al}}))+"</div></div>"+
+ '<div class="two"><div class="card"><b>Modal awal</b><p class=k>'+rp(t.mo)+" - "+t.pct.toFixed(1)+'% telah kembali</p><div class="pb"><i style="width:'+t.pct+'%"></i></div></div><div class="card"><b>Estimasi balik modal</b><p>'+bep(t)+"</p></div></div>"},
+"Modal Awal":function(){var t=sum(S.modal,"v");return"<h2>Modal Awal</h2><p class=sub>Catat semua investasi awal usaha.</p>"+
+ '<div class="card"><form onsubmit="addModal(event)"><div><label>Komponen</label><input id=mn required placeholder="mis. PS5 Slim"></div><div><label>Kategori</label><select id=mk>'+opts(MODCAT)+'</select></div><div><label>Tanggal beli</label><input id=mt type=date value="'+today()+'" required></div><div><label>Nilai (Rp)</label><input id=mv type=number min=1 required></div><div><label>Keterangan</label><input id=mq></div><button class=p>Simpan modal</button></form></div>'+
+ '<div class="two"><div class="card"><b>Rekap penggunaan modal</b><div style="margin:8px 0">'+donut(modalItems())+'</div></div><div class="card"><b>Total modal</b><div class="v">'+rp(t)+"</div>"+modalItems().map(function(x){return"<p class=k>"+esc(x.n)+": "+rp(x.v)+" ("+(t?x.v/t*100:0).toFixed(1)+"%)</p>"}).join("")+"</div></div>"+
+ '<div class="card">'+(S.modal.length?tbl([["Tanggal"],["Komponen"],["Kategori"],["Nilai",1],["%",1],["Keterangan"],[""]],S.modal.slice().sort(function(a,b){return a.tgl<b.tgl?1:-1}).map(function(x){return"<tr><td>"+x.tgl+"</td><td>"+esc(x.n)+"</td><td>"+esc(x.k)+'</td><td class=n>'+rp(x.v)+'</td><td class=n>'+(x.v/t*100).toFixed(1)+"%</td><td>"+esc(x.ket)+"</td>"+del("modal",x.id)+"</tr>"}).join(""),'<tfoot><tr><td colspan=3>Total</td><td class=n>'+rp(t)+"</td><td></td><td></td><td></td></tr></tfoot>"):'<div class="empty">Belum ada modal. Isi form di atas.</div>')+"</div>"},
+Pengeluaran:function(){var c={};S.exp.forEach(function(x){c[x.k]=(c[x.k]||0)+x.v});
+ return"<h2>Pengeluaran</h2><p class=sub>Biaya operasional, terpisah dari modal awal agar keuntungan tidak bias.</p>"+
+ '<div class="card"><form onsubmit="addExp(event)"><div><label>Tanggal</label><input id=et type=date value="'+today()+'" required></div><div><label>Kategori</label><select id=ek>'+opts(EXPCAT)+'</select></div><div><label>Diambil dari pos</label><select id=ep>'+opts(S.alloc.map(function(a){return a.n}).concat(["Tanpa pos"]))+'</select></div><div><label>Nilai (Rp)</label><input id=ev type=number min=1 required></div><div><label>Keterangan</label><input id=eq></div><button class=p>Simpan pengeluaran</button></form></div>'+
+ '<div class="two"><div class="card"><b>Total pengeluaran</b><div class="v out">'+rp(sum(S.exp,"v"))+'</div></div><div class="card"><b>Per kategori</b>'+donut(Object.keys(c).map(function(k){return{n:k,v:c[k]}}))+"</div></div>"+
+ '<div class="card">'+(S.exp.length?tbl([["Tanggal"],["Kategori"],["Pos"],["Nilai",1],["Keterangan"],[""]],S.exp.slice().sort(function(a,b){return a.tgl<b.tgl?1:-1}).map(function(x){return"<tr><td>"+x.tgl+"</td><td>"+esc(x.k)+"</td><td>"+esc(x.pos)+'</td><td class="n out">'+rp(x.v)+"</td><td>"+esc(x.ket)+"</td>"+del("exp",x.id)+"</tr>"}).join("")):'<div class="empty">Belum ada pengeluaran tercatat.</div>')+"</div>"},
+"Alokasi Dana":function(){var ad=allocData(),tp=sum(S.alloc,"p");
+ return"<h2>Alokasi Dana</h2><p class=sub>Bagi setiap pemasukan ke pos-pos. Persentase bisa Anda ubah, total harus 100%.</p>"+
+ '<div class="card"><b>Atur persentase</b><div style="margin:10px 0">'+S.alloc.map(function(a,i){return'<form class="ar" style="grid-template-columns:1fr 110px 40px;margin-bottom:8px" onsubmit="return false"><input class=an value="'+esc(a.n)+'" aria-label="Nama pos"><input class=ap type=number min=0 max=100 step=any value="'+a.p+'" oninput="pv()" aria-label="Persen"><button type=button class=x onclick="delPos('+i+')" title="Hapus pos">&times;</button></form>'}).join("")+'</div><div class=row><button class=s onclick="addPos()">Tambah pos</button><button class=p onclick="setAlloc()">Simpan alokasi</button><span>Total: <b id=at>'+tp+'%</b></span></div><div class=warn id=aw></div></div>'+
+ '<div class="card"><b>Dialokasikan vs terpakai</b><p class=k>Terpakai = pengeluaran yang dipilih mengambil dari pos tersebut.</p>'+tbl([["Pos"],["%",1],["Dialokasikan",1],["Terpakai",1],["Saldo pos",1]],ad.map(function(x){return"<tr><td>"+esc(x.n)+'</td><td class=n>'+x.p+'%</td><td class=n>'+rp(x.al)+'</td><td class=n>'+rp(x.re)+'</td><td class="n '+(x.sa<0?"bad":"ok")+'">'+rp(x.sa)+"</td></tr>"}).join(""))+"</div>"},
+"Pengembalian Modal":function(){var t=totals(),mm=t.mm;return"<h2>Pengembalian Modal</h2><p class=sub>Estimasi balik modal dari pemasukan dan pengeluaran tercatat.</p>"+
+ '<div class="grid">'+stat("d","Total modal",rp(t.mo))+stat("c","Sudah kembali",rp(t.back),"ok")+stat("b","Belum kembali",rp(t.sisa),"out")+stat("a","Rata-rata untung / bulan",rp(t.avg))+"</div>"+
+ '<div class="card"><b>Progres balik modal: '+t.pct.toFixed(1)+'%</b><div class="pb" style="margin:8px 0"><i style="width:'+t.pct+'%"></i></div><p>'+bep(t)+"</p><p class=k>Perhitungan: keuntungan bersih kumulatif (pemasukan dikurangi pengeluaran) dibandingkan total modal. Estimasi memakai rata-rata keuntungan per bulan yang sudah tercatat, jadi makin lengkap data, makin akurat.</p></div>"+
+ '<div class="card"><b>Proyeksi balik modal</b>'+bepChart(t)+'</div><div class="card"><b>Keuntungan per bulan</b>'+(mm.length?tbl([["Bulan"],["Pemasukan",1],["Pengeluaran",1],["Untung",1],["Kumulatif",1],["% modal",1]],(function(){var c=0;return mm.map(function(x){c+=x.n;return"<tr><td>"+bln(x.m)+'</td><td class=n>'+rp(x.i)+'</td><td class=n>'+rp(x.o)+'</td><td class="n '+(x.n<0?"bad":"ok")+'">'+rp(x.n)+'</td><td class=n>'+rp(c)+'</td><td class=n>'+(t.mo?Math.max(0,c)/t.mo*100:0).toFixed(1)+"%</td></tr>"}).join("")})()):'<div class="empty">Belum ada data.</div>')+"</div>"},
+Laporan:function(){var t=totals();return"<h2>Laporan</h2><p class=sub>Rekap bulanan, ekspor, dan cadangan data.</p>"+
+ '<div class="card"><b>Rekap bulanan</b>'+bars(t.mm)+(t.mm.length?tbl([["Bulan"],["Pemasukan",1],["Pengeluaran",1],["Untung bersih",1]],t.mm.map(function(x){return"<tr><td>"+bln(x.m)+'</td><td class=n>'+rp(x.i)+'</td><td class=n>'+rp(x.o)+'</td><td class=n>'+rp(x.n)+"</td></tr>"}).join(""),'<tfoot><tr><td>Total</td><td class=n>'+rp(t.i)+'</td><td class=n>'+rp(t.o)+'</td><td class=n>'+rp(t.net)+"</td></tr></tfoot>"):"")+"</div>"+
+ '<div class="card noprint"><b>Ekspor dan cadangan</b><p class=k>Data tersimpan di database Supabase Anda dan bisa dibuka dari perangkat mana pun. Tetap unduh backup secara berkala.</p><div class=row><button class=p onclick="window.print()">Cetak / simpan PDF</button><button class=s onclick="csv()">Ekspor CSV (Excel)</button><button class=s onclick="backup()">Unduh backup</button><label class=s style="cursor:pointer;color:var(--tx)">Pulihkan backup<input type=file accept=".json" style="display:none" onchange="restore(this.files[0])"></label><button class=s onclick="logout()">Keluar</button><button class=s onclick="reset()" style="color:var(--bad)">Hapus semua data</button></div></div>'}};
+var KJ=["Setor ke bank","Tarik dari bank","Penarikan pemilik"];
+function kasTot(){var t=totals(),k=function(j){return sum(S.kas.filter(function(x){return x.j==j}),"v")},bank=k(KJ[0])-k(KJ[1]),tot=t.i-t.o-k(KJ[2]);return{tot:tot,bank:bank,tunai:tot-bank,prive:k(KJ[2])}}
+function bepChart(t){var mm=t.mm;if(!mm.length||!t.mo)return'<div class="empty">Isi modal awal dan catat transaksi untuk melihat proyeksi.</div>';var c=0,a=mm.map(function(x){c+=x.n;return c}),p=[],last=a[a.length-1];
+ if(t.avg>0)for(var i=1;i<=36&&last<t.mo;i++){last+=t.avg;p.push(last)}
+ var n=a.length+p.length,mx=Math.max(t.mo,Math.max.apply(null,a.concat(p))),mn=Math.min(0,Math.min.apply(null,a)),W=700,H=220,L=10,X=function(i){return L+(n>1?i/(n-1)*(W-2*L):0)},Y=function(v){return H-20-(v-mn)/(mx-mn||1)*(H-40)};
+ var la=a.map(function(v,i){return X(i)+","+Y(v)}).join(" "),lp=[a[a.length-1]].concat(p).map(function(v,i){return X(a.length-1+i)+","+Y(v)}).join(" ");
+ return'<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;height:auto"><line x1="'+L+'" x2="'+(W-L)+'" y1="'+Y(t.mo)+'" y2="'+Y(t.mo)+'" stroke="#d9534f" stroke-dasharray="6 4"/><text x="'+L+'" y="'+(Y(t.mo)-6)+'" font-size="12" fill="#d9534f">Modal '+rp(t.mo)+'</text><polyline fill="none" stroke="#2b6fe0" stroke-width="3" points="'+la+'"/>'+(p.length?'<polyline fill="none" stroke="#1f9d6b" stroke-width="3" stroke-dasharray="6 4" points="'+lp+'"/>':"")+'</svg><div class=leg><span><b style="background:#2b6fe0"></b>Untung kumulatif</span><span><b style="background:#1f9d6b"></b>Proyeksi</span><span><b style="background:#d9534f"></b>Target modal</span></div>'+(p.length?"<p class=k>Proyeksi memakai rata-rata untung per bulan dan sampai "+p.length+" bulan ke depan (maks. 36).</p>":"")}
+function srcOpts(){return S.units.map(function(u){return u.n}).concat(["Snack/minuman","Lainnya"])}
+function calc(){var u=S.units.find(function(x){return x.n==val("is")}),j=+val("ij");if(u&&j>0)document.getElementById("iv").value=Math.round(u.t*j)}
+V.Pemasukan=function(){var tg=today(),h=sum(S.inc.filter(function(x){return x.tgl==tg}),"v"),b=sum(S.inc.filter(function(x){return x.tgl.slice(0,7)==tg.slice(0,7)}),"v");
+ return"<h2>Pemasukan</h2><p class=sub>Pilih unit dan durasi, nilai terhitung otomatis dari tarif. Anda tetap bisa mengubah nilainya.</p>"+
+ '<div class="grid">'+stat("a","Hari ini",rp(h),"in")+stat("a","Bulan ini",rp(b),"in")+stat("a","Total",rp(sum(S.inc,"v")),"in")+"</div>"+
+ '<div class="card"><form onsubmit="addInc(event)"><div><label>Tanggal</label><input id=it type=date value="'+tg+'" required></div><div><label>Unit / sumber</label><select id=is onchange="calc()">'+opts(srcOpts())+'</select></div><div><label>Durasi main (jam, opsional)</label><input id=ij type=number min=0 step=0.25 oninput="calc()"></div><div><label>Pendapatan (Rp)</label><input id=iv type=number min=1 required></div><div><label>Keterangan</label><input id=iq></div><button class=p>Simpan pemasukan</button></form></div>'+
+ '<div class="card">'+(S.inc.length?tbl([["Hari, tanggal"],["Unit / sumber"],["Jam",1],["Nilai",1],["Keterangan"],[""]],S.inc.slice().sort(function(a,b){return a.tgl<b.tgl?1:-1}).map(function(x){return"<tr><td>"+hari(x.tgl)+"</td><td>"+esc(x.s)+'</td><td class=n>'+(x.jam||"-")+'</td><td class="n in">'+rp(x.v)+"</td><td>"+esc(x.ket)+"</td>"+del("inc",x.id)+"</tr>"}).join("")):'<div class="empty">Belum ada pemasukan tercatat.</div>')+"</div>"};
+V["Unit PS"]=function(){var tot=sum(S.inc,"v"),rows=S.units.map(function(u){var i=S.inc.filter(function(x){return x.s==u.n});return{u:u,j:sum(i,"jam"),p:sum(i,"v")}});
+ return"<h2>Unit PS</h2><p class=sub>Daftar konsol dan tarif per jam. Pendapatan tiap unit dihitung dari pemasukan yang memilih unit tersebut.</p>"+
+ '<div class="card"><form onsubmit="addUnit(event)"><div><label>Nama unit</label><input id=un required placeholder="mis. PS5 Meja 1"></div><div><label>Tarif per jam (Rp)</label><input id=ut type=number min=0 required></div><button class=p>Simpan unit</button></form></div>'+
+ '<div class="two"><div class="card"><b>Pendapatan per unit</b><div style="margin:8px 0">'+donut(rows.map(function(r){return{n:r.u.n,v:r.p}}))+'</div></div><div class="card">'+(rows.length?tbl([["Unit"],["Tarif/jam",1],["Jam main",1],["Pendapatan",1],["%",1],[""]],rows.map(function(r){return"<tr><td>"+esc(r.u.n)+'</td><td class=n>'+rp(r.u.t)+'</td><td class=n>'+r.j+'</td><td class=n>'+rp(r.p)+'</td><td class=n>'+(tot?r.p/tot*100:0).toFixed(1)+"%</td>"+del("units",r.u.id)+"</tr>"}).join("")):'<div class="empty">Belum ada unit. Tambahkan unit PS pertama Anda.</div>')+"</div></div>"};
+V["Kas & Bank"]=function(){var k=kasTot();return"<h2>Kas & Bank</h2><p class=sub>Uang yang benar-benar tersedia = pemasukan - pengeluaran - penarikan pemilik. Belanja modal awal dianggap dibayar dari kantong pemilik, jadi tidak mengurangi kas usaha.</p>"+
+ '<div class="grid">'+stat("c","Total uang tersedia",rp(k.tot),k.tot<0?"bad":"ok")+stat("a","Kas tunai",rp(k.tunai),k.tunai<0?"bad":"")+stat("d","Saldo bank",rp(k.bank),k.bank<0?"bad":"")+stat("b","Penarikan pemilik",rp(k.prive),"out")+"</div>"+
+ '<div class="card"><form onsubmit="addKas(event)"><div><label>Tanggal</label><input id=kt type=date value="'+today()+'" required></div><div><label>Jenis</label><select id=kj>'+opts(KJ)+'</select></div><div><label>Nilai (Rp)</label><input id=kv type=number min=1 required></div><div><label>Keterangan</label><input id=kq></div><button class=p>Simpan</button></form></div>'+
+ '<div class="card">'+(S.kas.length?tbl([["Tanggal"],["Jenis"],["Nilai",1],["Keterangan"],[""]],S.kas.slice().sort(function(a,b){return a.tgl<b.tgl?1:-1}).map(function(x){return"<tr><td>"+x.tgl+"</td><td>"+esc(x.j)+'</td><td class=n>'+rp(x.v)+"</td><td>"+esc(x.ket)+"</td>"+del("kas",x.id)+"</tr>"}).join("")):'<div class="empty">Belum ada setoran, penarikan, atau transfer bank.</div>')+"</div>"};
+V.Simulasi=function(){var u=S.units,tf=u.length?Math.round(sum(u,"t")/u.length):5000,mm=totals().mm,ex=mm.length?Math.round(sum(mm,"o")/mm.length):500000;
+ return"<h2>Simulasi Bisnis</h2><p class=sub>Perkirakan pendapatan bulanan dari beberapa skenario okupansi (persen jam terpakai dari kapasitas).</p>"+
+ '<div class="card"><form oninput="sim()"><div><label>Jumlah unit PS</label><input id=sn type=number min=0 value="'+(u.length||2)+'"></div><div><label>Tarif per jam (Rp)</label><input id=st type=number min=0 value="'+tf+'"></div><div><label>Jam buka per hari</label><input id=sj type=number min=0 max=24 value="12"></div><div><label>Hari buka per bulan</label><input id=sh type=number min=0 max=31 value="26"></div><div><label>Biaya per bulan (Rp)</label><input id=sb type=number min=0 value="'+ex+'"></div></form></div><div class="card" id=so></div>'};
+function sim(){var n=+val("sn"),tf=+val("st"),j=+val("sj"),h=+val("sh"),b=+val("sb"),t=totals();
+ document.getElementById("so").innerHTML="<b>Skenario okupansi</b>"+tbl([["Okupansi",1],["Jam main/bulan",1],["Pendapatan",1],["Biaya",1],["Untung",1],["Sisa modal kembali (bulan)",1]],[30,50,70,90].map(function(o){var jm=n*j*h*o/100,p=jm*tf,u=p-b;return"<tr><td class=n>"+o+"%</td><td class=n>"+Math.round(jm)+"</td><td class=n>"+rp(p)+"</td><td class=n>"+rp(b)+'</td><td class="n '+(u<0?"bad":"ok")+'">'+rp(u)+"</td><td class=n>"+(!t.mo?"-":t.sisa<=0?"Sudah kembali":u>0?(t.sisa/u).toFixed(1):"-")+"</td></tr>"}).join(""))}
+function render(){if(!USER||!S){loginView();return}document.getElementById("app").innerHTML=V[page]();if(page=="Simulasi")sim()}
+init();
+</script></body></html>
